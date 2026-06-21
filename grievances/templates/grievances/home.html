@@ -1,0 +1,184 @@
+{% extends 'grievances/base.html' %}
+
+{% block title %}Welcome to Smart Grievance Portal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-text-block">
+            <span class="hero-badge"><i class="fa-solid fa-star"></i> E-Governance Digital India Initiative</span>
+            <h2 class="hero-title">Centrally Monitored Grievance Redressal</h2>
+            <p class="hero-subtitle">
+                File, track, and monitor public complaints directly with department officers. We assure transparency, active updates, and accountability at every stage.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'file_grievance' %}" class="btn btn-accent btn-lg">
+                    <i class="fa-solid fa-pen-to-square"></i> File a Grievance
+                </a>
+                <a href="#track-status" class="btn btn-outline btn-lg">
+                    <i class="fa-solid fa-magnifying-glass"></i> Track Grievance
+                </a>
+            </div>
+        </div>
+        
+        <!-- Track Grievance Search Box -->
+        <div id="track-status" class="track-card">
+            <h3 style="margin-bottom: 10px; font-size: 1.3rem;">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Quick Status Tracker
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px;">
+                Enter your unique tracking code below to check the real-time resolution progress of your complaint without signing in.
+            </p>
+            <form method="GET" action="{% url 'home' %}#track-result">
+                <div class="form-group">
+                    <label for="tracking_number" class="form-label">Grievance Tracking Number</label>
+                    <input type="text" id="tracking_number" name="tracking_number" 
+                           class="form-input" placeholder="e.g., SG-20260621-1234" 
+                           value="{{ tracking_number|default:'' }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-location-arrow"></i> Fetch Status Timeline
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Counters Section -->
+<section class="stats-section">
+    <div class="container">
+        <h3 style="text-align: center; margin-bottom: 30px; font-size: 1.4rem;">
+            Real-time Resolution Analytics
+        </h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_count }}</div>
+                <div class="stat-label">Total Lodged</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--saffron-color);">
+                <div class="stat-value" style="color: var(--status-pending-text);">{{ pending_count }}</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--primary-light);">
+                <div class="stat-value" style="color: var(--status-process-text);">{{ process_count }}</div>
+                <div class="stat-label">Under Process</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--green-color);">
+                <div class="stat-value" style="color: var(--status-resolved-text);">{{ resolved_count }}</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+            <div class="stat-card" style="background-color: var(--green-light);">
+                <div class="stat-value" style="color: var(--green-color);">{{ resolution_rate }}%</div>
+                <div class="stat-label">Resolution Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Track Result Section -->
+{% if tracking_number %}
+<section id="track-result" class="container" style="padding: 40px 0; border-top: 1px solid var(--neutral-border);">
+    <div class="card" style="margin-bottom: 0;">
+        {% if error_msg %}
+            <div class="alert alert-error" style="margin-bottom: 0;">
+                <span><i class="fa-solid fa-circle-xmark"></i> {{ error_msg }}</span>
+            </div>
+        {% else %}
+            <div class="detail-header">
+                <div>
+                    <h3 style="margin-bottom: 5px;">Grievance Status: {{ grievance.tracking_number }}</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                        Filed by: <strong>{{ grievance.citizen.username }}</strong> on {{ grievance.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+                <div>
+                    <!-- Status Badge -->
+                    {% if grievance.status == 'PENDING' %}
+                        <span class="badge badge-pending">{{ grievance.get_status_display }}</span>
+                    {% elif grievance.status == 'UNDER_PROCESS' %}
+                        <span class="badge badge-process">{{ grievance.get_status_display }}</span>
+                    {% elif grievance.status == 'RESOLVED' %}
+                        <span class="badge badge-resolved">{{ grievance.get_status_display }}</span>
+                    {% elif grievance.status == 'REJECTED' %}
+                        <span class="badge badge-rejected">{{ grievance.get_status_display }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="detail-grid">
+                <div>
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="font-size: 1rem; color: var(--text-secondary);">Title</h4>
+                        <p style="font-weight: 600; font-size: 1.1rem;">{{ grievance.title }}</p>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="font-size: 1rem; color: var(--text-secondary);">Description</h4>
+                        <p style="white-space: pre-wrap;">{{ grievance.description }}</p>
+                    </div>
+                    
+                    {% if grievance.attachment %}
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="font-size: 1rem; color: var(--text-secondary);">Uploaded Document</h4>
+                            <a href="{{ grievance.attachment.url }}" target="_blank" class="timeline-attachment">
+                                <i class="fa-solid fa-file-pdf"></i> View Attachment Document
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- History Timeline -->
+                <div>
+                    <h4 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fa-solid fa-road-barrier"></i> Processing Timeline</h4>
+                    <div class="timeline">
+                        {% for node in history %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">{{ node.action }}</div>
+                                    <p class="timeline-body">{{ node.remarks }}</p>
+                                    {% if node.attachment %}
+                                        <a href="{{ node.attachment.url }}" target="_blank" class="timeline-attachment">
+                                            <i class="fa-solid fa-file-lines"></i> Attachment
+                                        </a>
+                                    {% endif %}
+                                    <span class="timeline-time">{{ node.timestamp|date:"d M Y, h:i A" }} (by {{ node.action_by.username|default:"System" }})</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- FAQ Section -->
+<section style="background-color: var(--neutral-bg); padding: 50px 0; border-top: 1px solid var(--neutral-border);">
+    <div class="container" style="max-width: 800px;">
+        <h3 style="text-align: center; margin-bottom: 40px; font-size: 1.5rem;">Frequently Asked Questions (FAQ)</h3>
+        
+        <div class="card" style="margin-bottom: 15px;">
+            <h4 style="font-size: 1.05rem; margin-bottom: 5px;">Q1: What is the estimated timeline for grievance resolution?</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Standard grievances are reviewed within 48 business hours. Resolution timeframes vary from 3 to 15 working days depending on structural dependencies and category complexity.
+            </p>
+        </div>
+        
+        <div class="card" style="margin-bottom: 15px;">
+            <h4 style="font-size: 1.05rem; margin-bottom: 5px;">Q2: Can I upload photos of broken utility items (roads, poles, leaks)?</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Yes! When filing a grievance, you can upload PDFs or images (JPG, PNG) detailing the issue. This helps department officers inspect and address the concern quickly.
+            </p>
+        </div>
+        
+        <div class="card" style="margin-bottom: 0;">
+            <h4 style="font-size: 1.05rem; margin-bottom: 5px;">Q3: How will I be notified when my grievance is resolved?</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                You can track progress in real-time on this landing page using your unique code. Registered citizens will also receive status notifications on their personal accounts.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

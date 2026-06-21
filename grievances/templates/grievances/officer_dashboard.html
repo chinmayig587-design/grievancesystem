@@ -1,0 +1,137 @@
+{% extends 'grievances/base.html' %}
+
+{% block title %}Official Dashboard - {{ department_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div>
+                <h2>Nodal Officer Console</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    Managing grievances for: <strong style="color: var(--primary-color);">{{ department_name }}</strong>
+                </p>
+            </div>
+            <div style="font-size: 0.85rem; background-color: var(--neutral-surface); padding: 8px 15px; border-radius: var(--radius-sm); border: 1px solid var(--neutral-border);">
+                <i class="fa-solid fa-user-shield"></i> Official Authentication Active
+            </div>
+        </div>
+
+        <!-- Dashboard Stats Grid -->
+        <div class="stats-grid" style="margin-bottom: 30px;">
+            <div class="stat-card" style="border-bottom: 4px solid var(--primary-color);">
+                <div class="stat-value">{{ grievances.count }}</div>
+                <div class="stat-label">Assigned Complaints</div>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid var(--status-pending-text);">
+                <div class="stat-value" style="color: var(--status-pending-text);">{{ pending_count }}</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid var(--status-process-text);">
+                <div class="stat-value" style="color: var(--status-process-text);">{{ process_count }}</div>
+                <div class="stat-label">Under Process</div>
+            </div>
+            <div class="stat-card" style="border-bottom: 4px solid var(--status-resolved-text);">
+                <div class="stat-value" style="color: var(--status-resolved-text);">{{ resolved_count }}</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Split Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Panel: Grievance Queue -->
+            <div class="card" style="margin-bottom: 0;">
+                <h3 class="card-title">
+                    <span><i class="fa-solid fa-inbox"></i> Department Action Queue</span>
+                </h3>
+                
+                {% if grievances %}
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tracking ID</th>
+                                    <th>Date</th>
+                                    <th>Citizen</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for grievance in grievances %}
+                                    <tr>
+                                        <td style="font-weight: 700; color: var(--primary-color);">{{ grievance.tracking_number }}</td>
+                                        <td>{{ grievance.created_at|date:"d M Y" }}</td>
+                                        <td>{{ grievance.citizen.username }}</td>
+                                        <td>{{ grievance.category }}</td>
+                                        <td>
+                                            {% if grievance.status == 'PENDING' %}
+                                                <span class="badge badge-pending">{{ grievance.get_status_display }}</span>
+                                            {% elif grievance.status == 'UNDER_PROCESS' %}
+                                                <span class="badge badge-process">{{ grievance.get_status_display }}</span>
+                                            {% elif grievance.status == 'RESOLVED' %}
+                                                <span class="badge badge-resolved">{{ grievance.get_status_display }}</span>
+                                            {% elif grievance.status == 'REJECTED' %}
+                                                <span class="badge badge-rejected">{{ grievance.get_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if grievance.priority == 'LOW' %}
+                                                <span class="badge badge-low">{{ grievance.get_priority_display }}</span>
+                                            {% elif grievance.priority == 'MEDIUM' %}
+                                                <span class="badge badge-medium">{{ grievance.get_priority_display }}</span>
+                                            {% elif grievance.priority == 'HIGH' %}
+                                                <span class="badge badge-high">{{ grievance.get_priority_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 5px;">
+                                                <a href="{% url 'grievance_detail' grievance.pk %}" class="btn btn-outline" style="padding: 5px 8px; font-size: 0.75rem; border-width: 1px;">
+                                                    <i class="fa-solid fa-eye"></i> View
+                                                </a>
+                                                <a href="{% url 'officer_action' grievance.pk %}" class="btn btn-primary" style="padding: 5px 8px; font-size: 0.75rem;">
+                                                    <i class="fa-solid fa-gavel"></i> Act
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 40px 0; color: var(--text-secondary);">
+                        <i class="fa-solid fa-check-double" style="font-size: 3rem; margin-bottom: 15px; color: var(--neutral-border);"></i>
+                        <p style="font-size: 1.1rem; font-weight: 500;">Queue clear!</p>
+                        <p style="font-size: 0.85rem;">No grievances are currently registered to your department.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Panel: Analytics & Metrics -->
+            <div>
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3 class="card-title">Category Distribution</h3>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="categoryChart" data-labels="{{ category_labels }}" data-counts="{{ category_data }}"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-bottom: 0; background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); color: #cbd5e1;">
+                    <h3 style="color: #ffffff; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; font-size: 1.1rem; margin-bottom: 15px;">
+                        <i class="fa-solid fa-circle-info"></i> Nodal Officer Guidelines
+                    </h3>
+                    <ul style="padding-left: 20px; font-size: 0.8rem; line-height: 1.6;">
+                        <li style="margin-bottom: 8px;">Ensure all incoming complaints are triaged and the priority is set correctly (Low/Medium/High).</li>
+                        <li style="margin-bottom: 8px;">Update the status to <strong>Under Process</strong> as soon as inspection or work is initiated.</li>
+                        <li style="margin-bottom: 8px;">When resolving, provide detailed remarks and upload inspection photos or completion certificates for transparency.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

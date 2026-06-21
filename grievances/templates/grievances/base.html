@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Grievance Portal{% endblock %} | Govt of India Style</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Chart.js for Dashboards -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Tricolor Flag Ribbon -->
+    <div class="top-header"></div>
+    
+    <!-- Accessibility Bar -->
+    <div class="accessibility-bar">
+        <div class="container">
+            <span>Official Grievance Monitoring System</span>
+            <div class="acc-tools">
+                <button id="btn-size-decrease" class="acc-btn" title="Decrease Text Size">A-</button>
+                <button id="btn-size-normal" class="acc-btn" title="Normal Text Size">A</button>
+                <button id="btn-size-increase" class="acc-btn" title="Increase Text Size">A+</button>
+                <button id="btn-contrast" class="acc-btn" title="Toggle Contrast Mode">
+                    <i class="fa-solid fa-circle-half-stroke"></i> Contrast
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="{% url 'home' %}" class="brand">
+                <div class="brand-emblem"><i class="fa-solid fa-building-shield"></i></div>
+                <div class="brand-text">
+                    <h1>SGP PORTAL</h1>
+                    <span>Smart Grievance Redressal</span>
+                </div>
+            </a>
+            <div class="nav-links">
+                <a href="{% url 'home' %}" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard_redirect' %}" class="nav-link">
+                        <i class="fa-solid fa-gauge-high"></i> Dashboard
+                    </a>
+                    <span class="nav-link" style="color: var(--text-secondary); font-weight: 600;">
+                        <i class="fa-solid fa-user-circle"></i> {{ user.username }} 
+                        {% if user.profile.role == 'OFFICER' %}
+                            <small class="badge badge-process" style="padding: 1px 6px; font-size: 0.6rem;">Officer</small>
+                        {% elif user.profile.role == 'ADMIN' %}
+                            <small class="badge badge-rejected" style="padding: 1px 6px; font-size: 0.6rem;">Admin</small>
+                        {% endif %}
+                    </span>
+                    <a href="{% url 'logout' %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link">Sign In</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 8px 16px;">
+                        <i class="fa-solid fa-user-plus"></i> Register
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+        <div class="container messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">
+                    <span>
+                        <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                        {{ message }}
+                    </span>
+                    <button class="alert-close">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content Block -->
+    <main style="flex-grow: 1; display: flex; flex-direction: column;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3 style="color: #ffffff; font-family: var(--font-heading);"><i class="fa-solid fa-building-shield"></i> Smart Grievance Portal</h3>
+                    <p style="margin-top: 10px; line-height: 1.5;">
+                        A centralized, secure digital environment built for citizens to submit grievances to state authorities. Monitored for accountability and transparency.
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'home' %}">Home Tracker</a></li>
+                        <li><a href="{% url 'register' %}">Citizen Sign Up</a></li>
+                        <li><a href="{% url 'login' %}">Officer Sign In</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Help & Support</h3>
+                    <p><i class="fa-solid fa-phone"></i> Helpline: 1800-111-2233</p>
+                    <p style="margin-top: 5px;"><i class="fa-solid fa-envelope"></i> support-grievance@gov.in</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Smart Grievance System. All rights reserved. Designed for Governance Excellence.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core Javascript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
